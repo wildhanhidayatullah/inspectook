@@ -1,0 +1,34 @@
+# Version control
+.git
+.gitignore
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local build outputs and test artifacts
+bin/
+dist/
+*.exe
+*.out
+*.test
+coverage*
+
+# Local database dumps and data
+*.dump
+*.bak
+
+# Logs and temporary files
+*.log
+tmp/
+
+# IDE and editor settings
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS-generated files
+.DS_Store
+Thumbs.db
