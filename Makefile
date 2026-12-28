@@ -28,6 +28,7 @@ build: ## Build the application entrypoints into bin/
 	$(GO) build -o bin/dashboard ./cmd/dashboard
 	$(GO) build -o bin/receiver ./cmd/receiver
 	$(GO) build -o bin/migrate ./cmd/migrate
+	$(GO) build -o bin/healthcheck ./cmd/healthcheck
 
 clean: ## Remove generated build artifacts
 	rm -rf bin
