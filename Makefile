@@ -1,7 +1,7 @@
 GO ?= go
 COMPOSE ?= docker compose
 
-.PHONY: help fmt vet test check build clean docker-build compose-config up up-build down start stop ps logs
+.PHONY: help fmt vet test check build clean docker-build compose-config up up-build down start stop ps logs init-secrets
 
 help: ## Show available development commands
 	@awk 'BEGIN {printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n";} \
@@ -59,3 +59,6 @@ ps: ## Show Docker Compose service status
 
 logs: ## Follow logs from the core services
 	$(COMPOSE) logs -f dashboard receiver db
+
+init-secrets: ## Generate the local endpoint-token encryption key
+	./scripts/init-secrets.sh
