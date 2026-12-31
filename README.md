@@ -386,6 +386,12 @@ go vet ./...
 
 The integration tests require PostgreSQL. They will use the project’s Docker Compose test setup or a dedicated test database; never run destructive tests against a database containing personal webhook data.
 
+Run the migration integration test against a disposable PostgreSQL container with:
+
+```bash
+make test-migrations
+```
+
 Validate Compose configuration before starting services:
 
 ```bash
