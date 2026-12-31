@@ -8,7 +8,7 @@ FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-bookworm AS builder
 WORKDIR /src
 
 # Keep dependency downloads in a separate layer, so source changes do not invalidate the module-download cache.
-COPY go.mod ./
+COPY go.mod go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 
 COPY . .
@@ -18,7 +18,7 @@ ARG TARGETARCH
 
 # Run checks using the builder's native platform, then create static binaries for the requested target platform.
 RUN --mount=type=cache,target=/root/.cache/go-build \
-  test -z "$(gofmt -l ./cmd)" && \
+  test -z "$(gofmt -l ./cmd ./internal ./migrations ./tests)" && \
   go vet ./... && \
   go test ./... && \
   mkdir -p /out && \
@@ -27,7 +27,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
   CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w -buildid" -o /out/migrate ./cmd/migrate && \
   CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w -buildid" -o /out/healthcheck ./cmd/healthcheck
 
-# The runtime contain only application binaries and the minimal files supplied by Distroless.
+# The runtime contains only application binaries and the minimal files supplied by Distroless.
 # It has no shell, package manager, curl, or wget.
 FROM gcr.io/distroless/static-debian13:nonroot AS runtime
 

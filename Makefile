@@ -1,7 +1,7 @@
 GO ?= go
 COMPOSE ?= docker compose
 
-.PHONY: help fmt vet test check build clean docker-build compose-config up up-build down start stop ps logs init-secrets
+.PHONY: help fmt vet test check build clean docker-build compose-config up up-build down start stop ps logs init-secrets test-migrations
 
 help: ## Show available development commands
 	@awk 'BEGIN {printf "\nUsage:\n  make \033[36m<target>\033[0m\n\nTargets:\n";} \
@@ -62,3 +62,6 @@ logs: ## Follow logs from the core services
 
 init-secrets: ## Generate the local endpoint-token encryption key
 	./scripts/init-secrets.sh
+
+test-migrations: ## Run migration integration test with a disposable PostgreSQL container
+	./scripts/test-migrations.sh

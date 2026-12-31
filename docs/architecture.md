@@ -168,7 +168,7 @@ Tunnel commands and image tags are pinned in `compose.yaml`; do not use floating
 | ------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Go build image      | `golang:1.27.5-bookworm`                    | Current Go 1.27 patch release at the document date                                                                                   |
 | PostgreSQL          | `postgres:18.7`                             | Supported, maintained PostgreSQL 18 branch; PostgreSQL 19 was recently released, so the project deliberately uses the mature 18 line |
-| PostgreSQL driver   | `github.com/jackc/pgx/v5` v5.13.0           | Used through the `database/sql` stdlib adapter; review security patches when updating the baseline                                   |
+| PostgreSQL driver   | `github.com/jackc/pgx/v5` v5.14.1           | Used through the `database/sql` stdlib adapter; review security patches when updating the baseline                                   |
 | ngrok agent         | `ngrok/ngrok:3.39.13-debian`                | Versioned official image tag                                                                                                         |
 | cloudflared         | `cloudflare/cloudflared:2026.12.0`          | Versioned official image tag                                                                                                         |
 | Application runtime | `gcr.io/distroless/static-debian13:nonroot` | Minimal non-root runtime for a statically linked Go binary                                                                           |
@@ -480,7 +480,7 @@ Configuration is environment-based, with variable names and validation behavior 
 
 | Group               | Examples                                                                                                                                                                 | Handling                                                                                                                          |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Database            | database host, port, name, user, password / `DATABASE_URL`                                                                                                               | Loaded by app and migration process; not logged                                                                                   |
+| Database            | database host, port, name, user, password                                                                                                                                | Loaded by app and migration process; not logged                                                                                   |
 | Application         | log level, server ports, body/response limits                                                                                                                            | Safe defaults; validate at startup                                                                                                |
 | Endpoint protection | Compose secret `endpoint_token_encryption_key`, sourced from `.env` variable `ENDPOINT_TOKEN_ENCRYPTION_KEY` and mounted at `/run/secrets/endpoint_token_encryption_key` | Base64-encoded 32-byte AES key; mounted read-only with dashboard UID/GID; never passed to the Go process environment or committed |
 | Replay policy       | allowed hostnames, allowed ports, host-gateway opt-in                                                                                                                    | Conservative default; never allow arbitrary public destinations                                                                   |
@@ -617,7 +617,7 @@ The architecture keeps a small set of stable seams so the project can grow witho
 - [Go `crypto/aes`](https://pkg.go.dev/crypto/aes), [Go `crypto/cipher`](https://pkg.go.dev/crypto/cipher), and [NIST SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final) — AES-GCM authenticated encryption and nonce requirements.
 - [NIST FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) — SHA-256 hash standard.
 - [pgx `stdlib`](https://pkg.go.dev/github.com/jackc/pgx/v5/stdlib) — PostgreSQL driver compatibility with `database/sql`.
-- [pgx changelog](https://github.com/jackc/pgx/blob/master/CHANGELOG.md) — release and security-fix history for the selected v5.13.0 baseline.
+- [pgx changelog](https://github.com/jackc/pgx/blob/master/CHANGELOG.md) — release and security-fix history for the selected v5.14.1 baseline.
 - [golang-migrate](https://github.com/golang-migrate/migrate) — versioned migrations, PostgreSQL driver, and `io/fs` migration source.
 - [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/) — supported major versions and current minor releases.
 - [PostgreSQL concurrency control](https://www.postgresql.org/docs/18/mvcc.html) — MVCC and transaction concurrency.
