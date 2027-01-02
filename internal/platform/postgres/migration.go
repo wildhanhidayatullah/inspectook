@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/wildhanhidayatullah/inspectook/migrations"
@@ -17,7 +19,15 @@ import (
 	pgxmigrate "github.com/golang-migrate/migrate/v4/database/pgx/v5"
 )
 
-func Up(databaseURL string) error {
+const redactedValue = "[REDACTED]"
+
+var connectionURLPattern = regexp.MustCompile("(?i)\\b(?:pgx5?|postgres(?:ql)?)://[^\\s\"'`]+")
+
+func Up(databaseURL string) (err error) {
+	defer func() {
+		err = sanitizeDatabaseError(err, databaseURL)
+	}()
+
 	source, err := iofs.New(migrations.Files, ".")
 	if err != nil {
 		return fmt.Errorf("initialize embedded migration source: %w", err)
@@ -66,6 +76,27 @@ func Up(databaseURL string) error {
 	}
 
 	return errors.Join(upErr, sourceErr, databaseErr)
+}
+
+func sanitizeDatabaseError(err error, databaseURL string) error {
+	if err == nil {
+		return nil
+	}
+
+	message := err.Error()
+	sanitized := connectionURLPattern.ReplaceAllString(message, redactedValue)
+
+	if parsed, parseErr := url.Parse(databaseURL); parseErr == nil {
+		if password, ok := parsed.User.Password(); ok && password != "" {
+			sanitized = strings.ReplaceAll(sanitized, password, redactedValue)
+		}
+	}
+
+	if sanitized == message {
+		return err
+	}
+
+	return errors.New(sanitized)
 }
 
 func pgxURL(databaseURL string) (string, error) {

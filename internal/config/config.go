@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
 	"net"
 	"net/url"
 	"os"
@@ -9,18 +10,44 @@ import (
 	"strings"
 )
 
-// Database contains the connection settings shared by the migration job and the application processes.
-type Database struct {
-	Host     string
-	Port     int
-	Name     string
-	User     string
-	Password string
-	SSLMode  string
+// Load loads and validates application configuration from environment variables.
+func Load() (Config, error) {
+	database, err := loadDatabase()
+	if err != nil {
+		return Config{}, fmt.Errorf("load database configuration: %w", err)
+	}
+
+	logLevel, err := loadLogLevel()
+	if err != nil {
+		return Config{}, fmt.Errorf("load logging configuration: %w", err)
+	}
+
+	return Config{
+		Database: database,
+		LogLevel: logLevel,
+	}, nil
 }
 
-// LoadDatabaseFromEnv loads PostgreSQL settings from the process environment.
-func LoadDatabaseFromEnv() (Database, error) {
+// MigrationURL builds a golang-migrate pgx/v5 URL.
+// Callers must not log the returned URL because it contains database credentials.
+func (db Database) MigrationURL() string {
+	u := url.URL{
+		Scheme: "pgx5",
+		User:   url.UserPassword(db.User, db.Password),
+		Host:   net.JoinHostPort(db.Host, strconv.Itoa(db.Port)),
+		Path:   "/" + db.Name,
+	}
+
+	query := url.Values{}
+	query.Set("sslmode", db.SSLMode)
+	query.Set("connect_timeout", "5")
+
+	u.RawQuery = query.Encode()
+
+	return u.String()
+}
+
+func loadDatabase() (Database, error) {
 	cfg := Database{
 		Host:     strings.TrimSpace(envOrDefault("POSTGRES_HOST", "db")),
 		Name:     strings.TrimSpace(os.Getenv("POSTGRES_DB")),
@@ -56,22 +83,21 @@ func LoadDatabaseFromEnv() (Database, error) {
 	return cfg, nil
 }
 
-// MigrationURL builds a golang-migrate pgx/v5 URL without exposing credentials in logs.
-func (db Database) MigrationURL() string {
-	u := url.URL{
-		Scheme: "pgx5",
-		User:   url.UserPassword(db.User, db.Password),
-		Host:   net.JoinHostPort(db.Host, strconv.Itoa(db.Port)),
-		Path:   "/" + db.Name,
+func loadLogLevel() (slog.Level, error) {
+	value := strings.ToLower(strings.TrimSpace(envOrDefault("LOG_LEVEL", "info")))
+
+	switch value {
+	case "debug":
+		return slog.LevelDebug, nil
+	case "info":
+		return slog.LevelInfo, nil
+	case "warn":
+		return slog.LevelWarn, nil
+	case "error":
+		return slog.LevelError, nil
+	default:
+		return 0, fmt.Errorf("LOG_LEVEL must be one of: debug, info, warn, error")
 	}
-
-	query := url.Values{}
-	query.Set("sslmode", db.SSLMode)
-	query.Set("connect_timeout", "5")
-
-	u.RawQuery = query.Encode()
-
-	return u.String()
 }
 
 func envOrDefault(key, fallback string) string {
